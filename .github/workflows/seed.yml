@@ -1,0 +1,11 @@
+name: seed issues once
+on: { push: { branches: [seed-issues] } }
+permissions: { issues: write }
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addAssignees({ ...context.repo, issue_number: 24, assignees: ['cigdemsehitoglu'] });
