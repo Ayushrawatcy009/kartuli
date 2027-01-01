@@ -1,4 +1,4 @@
-import { filterBy, findMatch, hasGeorgian, looksLikeGeorgian, matches, normalize, numberToWords, slugify, toGeorgian, toLatin } from 'kartuli';
+import { decline, filterBy, findMatch, hasGeorgian, looksLikeGeorgian, matches, normalize, numberToWords, slugify, toGeorgian, toLatin } from 'kartuli';
 
 const name = 'საქართველო';
 const latin: string = toLatin(name);
@@ -9,6 +9,7 @@ const looksGeorgian: boolean = looksLikeGeorgian(latin);
 const slug: string = slugify(name);
 const shortSlug: string = slugify(name, { maxLength: 40 });
 const words: string = numberToWords(42);
+const ergative: string = decline('სახლი', 'ergative');
 const found: boolean = matches(name, latin);
 const match: { start: number; end: number } | null = findMatch(name, latin);
 

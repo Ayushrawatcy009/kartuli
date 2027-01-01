@@ -44,6 +44,7 @@ filterBy(shops, 'vardebi', (shop) => shop.name); // [{ name: 'ვარდებ
 | `findMatch(text, query)` | Where the first match starts and ends in the text, or `null` |
 | `numberToWords(n)` | A whole number in Georgian words |
 | `slugify(text)` | Text for a web address |
+| `decline(noun, case)` | One case of a regular noun ending in ი: `decline('სახლი', 'ergative')` is `სახლმა` |
 
 A [Python version](python/README.md) has just started, and most of its functions are open tasks.
 
@@ -51,6 +52,7 @@ A [Python version](python/README.md) has just started, and most of its functions
 
 - `looksLikeGeorgian` checks a short list of common words, so it can miss Georgian sentences that use none of them, and very short text can fool it.
 - `normalize` merges similar letters such as თ and ტ, so a few different words look the same. Use it to search, not to show text.
+- `decline` knows regular nouns ending in ი, singular or plural (`სახლები`). It throws a `RangeError` for the exceptions listed in [decline.js](src/decline.js), such as წყალი (წყლის) and მინდორი (მინდვრის). The list is not complete, and a noun missing from it gets the regular form.
 - `toGeorgian` reads `ts` as ც, so თ followed by ს does not survive a round trip.
 
 ## Run it on your computer

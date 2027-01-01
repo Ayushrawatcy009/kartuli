@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterBy, findMatch, hasGeorgian, looksLikeGeorgian, matches, normalize, numberToWords, slugify, syllables, toGeorgian, toLatin } from '../src/index.js';
+import { decline, filterBy, findMatch, hasGeorgian, looksLikeGeorgian, matches, normalize, numberToWords, slugify, syllables, toGeorgian, toLatin } from '../src/index.js';
 
 test('transliterates with the national system', () => {
   assert.equal(toLatin('წყალი'), "ts'q'ali");
@@ -128,6 +128,48 @@ test('syllables counts Georgian syllables and handles non-Georgian input', () =>
   assert.equal(syllables('123'), 0);
   assert.equal(syllables(''), 0);
   assert.throws(() => syllables(null), TypeError);
+});
+
+test('decline gives all seven cases of a regular noun', () => {
+  const cases = ['nominative', 'ergative', 'dative', 'genitive', 'instrumental', 'adverbial', 'vocative'];
+  const forms = (noun) => cases.map((name) => decline(noun, name)).join(' ');
+
+  assert.equal(forms('სახლი'), 'სახლი სახლმა სახლს სახლის სახლით სახლად სახლო');
+  assert.equal(forms('კაცი'), 'კაცი კაცმა კაცს კაცის კაცით კაცად კაცო');
+  assert.equal(forms('ტელეფონი'), 'ტელეფონი ტელეფონმა ტელეფონს ტელეფონის ტელეფონით ტელეფონად ტელეფონო');
+  assert.equal(decline('თბილისი', 'dative'), 'თბილისს');
+  assert.equal(decline('სახლები', 'genitive'), 'სახლების');
+  // These look like nouns that lose a vowel, but keep it.
+  assert.equal(decline('მაუზერი', 'genitive'), 'მაუზერის');
+  assert.equal(decline('ტალავერი', 'genitive'), 'ტალავერის');
+  assert.equal(decline('კომბალი', 'genitive'), 'კომბალის');
+});
+
+test('decline refuses nouns that are not regular instead of guessing', () => {
+  const refused = [
+    ['loses a vowel', ['წყალი', 'მეგობარი', 'ფოთოლი', 'კალამი', 'მასწავლებელი', 'მშობელი', 'ცხენოსანი']],
+    ['changes ო to ვ', ['მინდორი', 'ნიგოზი', 'მაწონი']],
+    ['two meanings', ['თვალი', 'წელი']],
+    ['keeps its ი', ['ჩაი', 'ჰობოი', 'გიორგი', 'ტაქსი']],
+    ['irregular genitive', ['ღმერთი']],
+    ['not one Georgian word', ['დედა', 'წყარო', 'ი', '', 'sakhli', 'ახალი სახლი', 'სახლი ']],
+  ];
+  for (const [reason, nouns] of refused) {
+    for (const noun of nouns) {
+      assert.throws(
+        () => decline(noun, 'genitive'),
+        (error) => error instanceof RangeError && error.message.includes(reason),
+        noun
+      );
+    }
+  }
+});
+
+test('decline checks its arguments', () => {
+  assert.throws(() => decline('სახლი', 'plural'), { name: 'RangeError', message: /^decline: case must be one of nominative, / });
+  assert.throws(() => decline('სახლი', 'constructor'), RangeError);
+  assert.throws(() => decline(null, 'dative'), { name: 'TypeError', message: 'decline: noun must be a string' });
+  assert.throws(() => decline('სახლი'), { name: 'TypeError', message: 'decline: case must be a string' });
 });
 
 test('looksLikeGeorgian detects Georgian typed in Latin letters', () => {
